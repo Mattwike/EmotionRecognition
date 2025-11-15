@@ -1,4 +1,7 @@
 import polars as pl
+import librosa
+import numpy as np
+import matplotlib.pyplot as plt
 import os
 
 class audio:
@@ -45,6 +48,27 @@ class audio:
 
         print(f"CSV file created at: {save_path}")
 
+    def create_spectrogram(self, file_path: str):
+        """
+        Create a spectrogram from the audio files in the specified directory.
+
+        Parameters:
+        file_path (str): Path to wav file
+        save_path (str): Path to save the generated spectrogram
+
+        returns:
+        spectrogram for the wav file, as a float32 number
+        """
+
+        y, sr = librosa.load(file_path, sr=None)
+        spectrogram = librosa.feature.melspectrogram(y=y, sr=sr)
+        spectrogram_db = librosa.power_to_db(spectrogram, ref=np.max)
+
+        return spectrogram_db.astype(np.float32)
+
+            
 audio_processor = audio()
-audio_processor.create_csv("audioData/audioSamples", "audioData/audio_data.csv")
+# audio_processor.create_csv("audioData/audioSamples", "audioData/audio_data.csv")
+value = audio_processor.create_spectrogram("audioData/audioSamples/03-01-01-01-01-01-01.wav")
+print(value)
         
